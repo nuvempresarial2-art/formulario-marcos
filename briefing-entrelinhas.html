@@ -1,0 +1,1219 @@
+<!-- Briefing Entrelinhas — Marcos -->
+<!-- HTML autocontido, sem backend. Roda offline. -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Briefing · Entrelinhas</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+<style>
+:root {
+  /* Paleta Entrelinhas */
+  --terracota: #C2592A;
+  --terracota-deep: #9E4520;
+  --terracota-soft: #D87A4F;
+  --petroleo: #2D6A75;
+  --petroleo-deep: #1F4E57;
+  --petroleo-soft: #5B8E97;
+  --pessego: #E8B395;
+  --areia: #D9CAA8;
+  --creme: #F5EDE0;
+  --creme-claro: #FAF5EC;
+  --ink: #2A2A2A;
+  --ink-soft: #5C5048;
+  --line: rgba(255,255,255,0.18);
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Inter', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--terracota);
+  color: var(--creme);
+  font-family: var(--sans);
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* Textura: ondas sutis remetendo à logo */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse at 10% 20%, rgba(232,179,149,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 80%, rgba(45,106,117,0.15) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 50%, rgba(217,202,168,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.85' numOctaves='2' /%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.92 0 0 0 0 0.88 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 60px 32px 120px;
+}
+
+/* === CAPA === */
+.cover {
+  text-align: center;
+  padding: 60px 0 40px;
+}
+
+.cover-logo {
+  margin: 0 auto 40px;
+  max-width: 360px;
+}
+
+.cover-logo svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--pessego);
+  margin-bottom: 24px;
+  font-weight: 500;
+}
+
+.cover h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(38px, 6.5vw, 56px);
+  line-height: 1.05;
+  color: var(--creme);
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+
+.cover h1 em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--pessego);
+}
+
+.cover-sub {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 19px;
+  color: rgba(245,237,224,0.85);
+  max-width: 480px;
+  margin: 0 auto 48px;
+  line-height: 1.5;
+}
+
+.cover-meta {
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: rgba(245,237,224,0.85);
+  margin-bottom: 48px;
+}
+
+.cover-meta div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cover-meta strong {
+  color: var(--pessego);
+  font-weight: 500;
+}
+
+.cover-note {
+  background: rgba(45,106,117,0.25);
+  border-left: 2px solid var(--pessego);
+  padding: 22px 26px;
+  font-size: 14px;
+  color: rgba(245,237,224,0.92);
+  text-align: left;
+  max-width: 520px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+  border-radius: 2px;
+  backdrop-filter: blur(6px);
+}
+
+.cover-note strong {
+  color: var(--pessego);
+  font-weight: 500;
+}
+
+.btn-start {
+  background: var(--petroleo);
+  color: var(--creme);
+  border: none;
+  padding: 18px 48px;
+  font-family: var(--serif);
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  border-radius: 2px;
+  box-shadow: 0 4px 0 var(--petroleo-deep);
+}
+
+.btn-start:hover {
+  background: var(--petroleo-deep);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(31,78,87,0.4);
+}
+
+/* === AVISO DE ÁUDIO VIA WHATSAPP === */
+.audio-note {
+  position: sticky;
+  bottom: 16px;
+  margin: 32px auto 0;
+  max-width: 540px;
+  background: var(--petroleo-deep);
+  border-left: 3px solid var(--pessego);
+  padding: 14px 20px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: rgba(245,237,224,0.92);
+  line-height: 1.55;
+  border-radius: 2px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  backdrop-filter: blur(6px);
+  z-index: 40;
+}
+
+.audio-note.hidden { display: none; }
+
+.audio-note strong {
+  color: var(--pessego);
+  font-weight: 600;
+}
+
+.audio-note a {
+  color: var(--pessego);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* === BLOCOS === */
+.bloco {
+  display: none;
+  animation: fadeIn 0.6s ease;
+}
+
+.bloco.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bloco-header {
+  margin-bottom: 48px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bloco-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--pessego);
+  margin-bottom: 8px;
+}
+
+.bloco-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 40px;
+  color: var(--creme);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+
+.bloco-title em {
+  font-style: italic;
+  color: var(--pessego);
+}
+
+.bloco-desc {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 300;
+  color: rgba(245,237,224,0.78);
+  font-size: 16px;
+}
+
+/* === PERGUNTAS === */
+.pergunta {
+  margin-bottom: 44px;
+}
+
+.pergunta-num {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--pessego);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.pergunta-label {
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--creme);
+  line-height: 1.35;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+  font-weight: 400;
+}
+
+.pergunta-label.delicada {
+  color: var(--pessego);
+}
+
+.pergunta-hint {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 300;
+  color: rgba(245,237,224,0.72);
+  font-size: 14px;
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.pergunta-aviso {
+  background: rgba(45,106,117,0.3);
+  border-left: 2px solid var(--pessego);
+  padding: 12px 16px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: rgba(245,237,224,0.92);
+  margin-bottom: 18px;
+  border-radius: 2px;
+  line-height: 1.55;
+}
+
+.pergunta-aviso strong {
+  color: var(--pessego);
+  font-weight: 600;
+}
+
+textarea, input[type="text"] {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: none;
+  border-bottom: 1px solid rgba(255,255,255,0.25);
+  padding: 14px 14px;
+  font-family: var(--sans);
+  font-size: 15px;
+  color: var(--creme);
+  resize: vertical;
+  transition: all 0.3s ease;
+  outline: none;
+  border-radius: 2px 2px 0 0;
+}
+
+textarea {
+  min-height: 90px;
+}
+
+textarea:focus, input[type="text"]:focus {
+  border-bottom-color: var(--pessego);
+  background: rgba(255,255,255,0.1);
+}
+
+textarea::placeholder, input[type="text"]::placeholder {
+  color: rgba(245,237,224,0.45);
+  font-style: italic;
+}
+
+/* === NAVEGAÇÃO === */
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.btn-nav {
+  background: transparent;
+  border: 1px solid var(--pessego);
+  color: var(--pessego);
+  padding: 14px 28px;
+  font-family: var(--serif);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 2px;
+  letter-spacing: 0.02em;
+}
+
+.btn-nav:hover {
+  background: var(--pessego);
+  color: var(--terracota-deep);
+}
+
+.btn-nav.primary {
+  background: var(--petroleo);
+  border-color: var(--petroleo);
+  color: var(--creme);
+}
+
+.btn-nav.primary:hover {
+  background: var(--petroleo-deep);
+  border-color: var(--petroleo-deep);
+  color: var(--creme);
+}
+
+/* === PROGRESSO === */
+.progress-wrap {
+  position: sticky;
+  top: 0;
+  background: var(--terracota);
+  padding: 18px 0 14px;
+  margin-bottom: 24px;
+  z-index: 50;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 4px 12px rgba(158,69,32,0.3);
+}
+
+.progress-wrap.hidden { display: none; }
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(245,237,224,0.78);
+  margin-bottom: 10px;
+  font-family: var(--sans);
+}
+
+.progress-meta strong {
+  color: var(--pessego);
+  font-weight: 500;
+}
+
+.progress-bar {
+  height: 2px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--pessego);
+  width: 0%;
+  transition: width 0.5s ease;
+}
+
+/* === FIM === */
+.final {
+  text-align: center;
+  padding: 60px 0;
+}
+
+.final-mark {
+  font-size: 48px;
+  color: var(--pessego);
+  margin-bottom: 24px;
+}
+
+.final h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 44px;
+  color: var(--creme);
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+
+.final h2 em {
+  font-style: italic;
+  color: var(--pessego);
+}
+
+.final p {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  color: rgba(245,237,224,0.85);
+  max-width: 480px;
+  margin: 0 auto 40px;
+  line-height: 1.6;
+}
+
+.final-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.final-instructions {
+  background: rgba(45,106,117,0.3);
+  border-left: 2px solid var(--pessego);
+  padding: 24px 28px;
+  text-align: left;
+  max-width: 480px;
+  margin: 0 auto;
+  font-size: 14px;
+  color: rgba(245,237,224,0.9);
+  line-height: 1.8;
+  border-radius: 2px;
+}
+
+.final-instructions strong {
+  color: var(--pessego);
+  font-weight: 500;
+}
+
+.final-instructions ol {
+  margin: 12px 0 0 20px;
+}
+
+.final-instructions li {
+  margin-bottom: 6px;
+}
+
+/* === RESPONSIVO === */
+@media (max-width: 600px) {
+  .wrap { padding: 28px 18px 120px; }
+  .cover { padding: 24px 0 24px; }
+  .cover-logo { max-width: 280px; margin-bottom: 28px; }
+  .cover h1 { font-size: 38px; }
+  .cover-sub { font-size: 17px; margin-bottom: 32px; }
+  .cover-meta { gap: 20px; font-size: 12px; margin-bottom: 32px; }
+  .cover-note { padding: 18px 20px; font-size: 13px; }
+
+  .bloco-header { margin-bottom: 36px; padding-bottom: 24px; }
+  .bloco-title { font-size: 30px; }
+  .bloco-desc { font-size: 15px; }
+
+  .pergunta { margin-bottom: 36px; }
+  .pergunta-label { font-size: 18px; }
+  .pergunta-hint { font-size: 13px; }
+
+  textarea, input[type="text"] {
+    font-size: 16px;
+  }
+
+  .progress-wrap { padding: 14px 0 10px; }
+
+  .nav { flex-direction: column-reverse; gap: 10px; margin-top: 44px; }
+  .btn-nav { width: 100%; padding: 16px 28px; font-size: 16px; min-height: 50px; }
+
+  .btn-start { width: 100%; padding: 18px 32px; font-size: 16px; min-height: 54px; }
+
+  .final { padding: 40px 0; }
+  .final h2 { font-size: 32px; }
+  .final p { font-size: 16px; }
+  .final-instructions { padding: 20px 22px; font-size: 13px; }
+}
+
+@media (max-width: 380px) {
+  .cover h1 { font-size: 34px; }
+  .bloco-title { font-size: 26px; }
+}
+</style>
+
+<div class="wrap">
+
+  <!-- PROGRESSO -->
+  <div class="progress-wrap hidden" id="progressWrap">
+    <div class="progress-meta">
+      <span>Bloco <strong id="blocoAtual">1</strong> de 7</span>
+      <span><strong id="percentual">0%</strong> preenchido</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- AVISO DE ÁUDIO VIA WHATSAPP -->
+  <div class="audio-note hidden" id="audioNote">
+    <strong>♫ Prefere mandar áudio?</strong> Em qualquer pergunta, você pode escrever uma resposta curta aqui e mandar o áudio completo pelo WhatsApp da Camila — é só indicar o número (ex.: <em>"áudio da 3.1"</em>). Funciona melhor pras perguntas mais longas, de história ou opinião.
+  </div>
+
+  <!-- CAPA -->
+  <section class="bloco active" id="bloco-0">
+    <div class="cover">
+      <div class="cover-logo">
+        <!-- Logo Entrelinhas reproduzida em SVG -->
+        <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- Onda pêssego superior -->
+          <path d="M 40 100 Q 180 50 320 90 Q 460 130 560 95" stroke="#E8B395" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.95"/>
+          <!-- Onda areia inferior -->
+          <path d="M 30 145 Q 200 175 360 145 Q 480 125 575 150" stroke="#D9CAA8" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.9"/>
+          <!-- Onda petróleo de base -->
+          <path d="M 50 165 Q 220 195 380 165 Q 490 145 565 170" stroke="#5B8E97" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+          <!-- Texto Entre -->
+          <text x="80" y="125" font-family="Fraunces, Georgia, serif" font-size="78" font-weight="500" fill="#FAF5EC">Entre</text>
+          <!-- Texto linhas em itálico terracota claro -->
+          <text x="285" y="125" font-family="Fraunces, Georgia, serif" font-size="78" font-weight="400" font-style="italic" fill="#E8B395">linhas</text>
+          <!-- Tagline -->
+          <text x="300" y="205" font-family="Inter, sans-serif" font-size="16" fill="#FAF5EC" opacity="0.85" text-anchor="middle" letter-spacing="0.5">Educação, escuta e construção de sentido</text>
+        </svg>
+      </div>
+      <div class="eyebrow">Briefing de Imersão</div>
+      <h1>Antes de criar pra você, <em>preciso te ouvir</em>.</h1>
+      <div class="cover-sub">Sua história é matéria-prima que ninguém pode copiar. Esse briefing é onde a gente captura ela.</div>
+
+      <div class="cover-meta">
+        <div><span>⏱</span><span>30 a 40 min</span></div>
+        <div><span>✎</span><span>respostas escritas</span></div>
+        <div><span>✦</span><span>gera PDF no fim</span></div>
+      </div>
+
+      <div class="cover-note">
+        <strong>Como funciona:</strong> 7 blocos, com perguntas curtas. Quanto mais honesta a resposta, melhor.<br><br>
+        <strong>Prefere mandar áudio?</strong> Pode responder por escrito o que for fácil e mandar áudio no WhatsApp pras perguntas que pedem mais história — é só indicar o número da pergunta (ex.: "áudio da 3.1").<br><br>
+        <strong>No final:</strong> você baixa um PDF e me manda pelo WhatsApp.
+      </div>
+
+      <button class="btn-start" onclick="iniciar()">começar →</button>
+    </div>
+  </section>
+
+  <!-- BLOCO 1 — TRAJETÓRIA -->
+  <section class="bloco" id="bloco-1">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 01 · sete</div>
+      <h2 class="bloco-title">Trajetória</h2>
+      <div class="bloco-desc">Sua história é matéria-prima que ninguém pode copiar.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">1.1 · Caminho</div>
+      <div class="pergunta-label">Conta como você chegou a esse trabalho de orientar pessoas — tutoria, projeto de carreira, escrita dos ebooks.</div>
+      <div class="pergunta-hint">Quando começou, o que te levou pra cá, e como essas três frentes foram se conectando até virar a Entrelinhas.</div>
+      <textarea data-q="1.1" placeholder="Escreva aqui..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">1.2 · Vivência</div>
+      <div class="pergunta-label">Tem alguma experiência pessoal que te fez acreditar de verdade no que você faz?</div>
+      <div class="pergunta-hint">Sua, de alguém próximo, um aluno que mudou de vida, uma situação que te marcou.</div>
+      <textarea data-q="1.2" placeholder="Escreva aqui..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">1.3 · Formação</div>
+      <div class="pergunta-label">Quais formações, cursos ou especializações você tem?</div>
+      <div class="pergunta-hint">Pode listar. Certificados a gente combina depois — você manda direto pelo WhatsApp.</div>
+      <textarea data-q="1.3" placeholder="Liste suas formações..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">1.4 · O nome da marca</div>
+      <div class="pergunta-label">De onde veio o nome "Entrelinhas", e o que ele significa pra você?</div>
+      <div class="pergunta-hint">Como você explica a tagline "educação, escuta e construção de sentido" pra quem nunca te ouviu falar.</div>
+      <textarea data-q="1.4" placeholder="Escreva aqui..."></textarea>
+    </div>
+
+    <div class="nav">
+      <button class="btn-nav" onclick="voltar()">← anterior</button>
+      <button class="btn-nav primary" onclick="proximo()">próximo bloco →</button>
+    </div>
+  </section>
+
+  <!-- BLOCO 2 — LINHA DE PENSAMENTO -->
+  <section class="bloco" id="bloco-2">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 02 · sete</div>
+      <h2 class="bloco-title">Linha de pensamento <em>&</em> autoridade</h2>
+      <div class="bloco-desc">É daqui que sai conteúdo com fundamento — não floreio motivacional.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">2.1 · Abordagem da aprendizagem</div>
+      <div class="pergunta-label">Qual sua linha de pensamento sobre COMO se aprende de verdade?</div>
+      <div class="pergunta-hint">O que diferencia seu método do "estuda mais horas que dá certo". Pode citar autores, neurociência, técnicas — e como você chega na pessoa.</div>
+      <textarea data-q="2.1" placeholder="Escreva aqui..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">2.2 · Abordagem do projeto de carreira</div>
+      <div class="pergunta-label">Como você enxerga o trabalho de projeto de carreira?</div>
+      <div class="pergunta-hint">É coaching? É orientação vocacional clássica? É outra coisa? Conta com suas palavras.</div>
+      <textarea data-q="2.2" placeholder="Escreva aqui..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">2.3 · Referências</div>
+      <div class="pergunta-label">Autores, terapeutas, educadores, pensadores que influenciaram seu jeito de trabalhar.</div>
+      <div class="pergunta-hint">Pode ser de qualquer área — educação, psicologia, sociologia, filosofia. Livros que te formaram.</div>
+      <textarea data-q="2.3" placeholder="Nomes, livros, escolas de pensamento..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">2.4 · Fontes confiáveis</div>
+      <div class="pergunta-label">Onde você se atualiza? O que você considera fonte séria pra estudar esses temas?</div>
+      <div class="pergunta-hint">Blogs, canais, livros, perfis, sites de pesquisa. <em>Daqui a gente vai buscar embasamento — não posso citar uma fonte que você acha furada.</em></div>
+      <textarea data-q="2.4" placeholder="Liste o que você acompanha..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">2.5 · Inegociável</div>
+      <div class="pergunta-label">Uma crença sobre aprendizagem, carreira ou relacionamento que pra você é inegociável.</div>
+      <div class="pergunta-hint">"Isso eu defendo com unhas e dentes."</div>
+      <textarea data-q="2.5" placeholder="O que você defende sem abrir mão..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">2.6 · O que te incomoda</div>
+      <div class="pergunta-label">O que falam sobre estudo, carreira ou relacionamentos que te tira do sério?</div>
+      <div class="pergunta-hint">Algo que você acha raso, errado, perigoso ou que distorce o que você faz.</div>
+      <textarea data-q="2.6" placeholder="Escreva aqui..."></textarea>
+    </div>
+
+    <div class="nav">
+      <button class="btn-nav" onclick="voltar()">← anterior</button>
+      <button class="btn-nav primary" onclick="proximo()">próximo bloco →</button>
+    </div>
+  </section>
+
+  <!-- BLOCO 3 — OS SERVIÇOS E OS EBOOKS -->
+  <section class="bloco" id="bloco-3">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 03 · sete</div>
+      <h2 class="bloco-title">Os serviços <em>&</em> os ebooks</h2>
+      <div class="bloco-desc">Como o trabalho acontece na prática — e como cada produto se conecta.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">3.1 · Tutoria — como funciona</div>
+      <div class="pergunta-label">Me descreve uma sessão de tutoria de aprendizagem sua, do começo ao fim.</div>
+      <div class="pergunta-hint">Como se tivesse explicando pra alguém que nunca fez. É o tom que vai pros posts do Pilar 2.</div>
+      <textarea data-q="3.1" placeholder="Escreva aqui..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">3.2 · Carreira — como funciona</div>
+      <div class="pergunta-label">E uma sessão de projeto de carreira — como é?</div>
+      <div class="pergunta-hint">Quantas sessões em média? É pacote, avulso, acompanhamento longo?</div>
+      <textarea data-q="3.2" placeholder="Escreva aqui..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">3.3 · Diferença na cabeça do cliente</div>
+      <div class="pergunta-label">Como uma pessoa sabe se precisa de tutoria OU de projeto de carreira?</div>
+      <div class="pergunta-hint">Importante: às vezes os dois públicos se confundem. Como você explica a diferença pra quem chega perdido?</div>
+      <textarea data-q="3.3" placeholder="A diferença em palavras simples..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">3.4 · Caso que marcou — tutoria</div>
+      <div class="pergunta-label">Algum aluno/cliente da tutoria cuja história te marcou.</div>
+      <div class="pergunta-hint">Sem identificar a pessoa.</div>
+      <textarea data-q="3.4" placeholder="Conte uma história..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">3.5 · Caso que marcou — carreira</div>
+      <div class="pergunta-label">Algum caso de projeto de carreira que vale virar conteúdo (anonimizado).</div>
+      <textarea data-q="3.5" placeholder="Conte uma história..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">3.6 · Os ebooks — propósito de cada um</div>
+      <div class="pergunta-label">Em poucas frases, o que cada ebook resolve na vida de quem lê.</div>
+      <div class="pergunta-hint">"11 Técnicas / Aprender a estudar" · "Meu Dedinho Podre" · "Feminicídio: Um Olhar Masculino"</div>
+      <textarea data-q="3.6" placeholder="Um parágrafo curto por ebook..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">3.7 · Feminicídio — posicionamento</div>
+      <div class="pergunta-label delicada">Como você quer aparecer falando desse tema?</div>
+      <div class="pergunta-aviso">
+        <strong>Pergunta delicada e importante.</strong> Você é um homem falando sobre violência de gênero. Esse ebook vira tema central do Pilar 3 (autoridade) — então preciso entender exatamente como você quer que isso soe.
+      </div>
+      <div class="pergunta-hint">Qual é o seu lugar de fala, qual cuidado você toma, o que você JAMAIS faria num post sobre isso?</div>
+      <textarea data-q="3.7" placeholder="Escreva aqui..."></textarea>
+    </div>
+
+    <div class="nav">
+      <button class="btn-nav" onclick="voltar()">← anterior</button>
+      <button class="btn-nav primary" onclick="proximo()">próximo bloco →</button>
+    </div>
+  </section>
+
+  <!-- BLOCO 4 — PÚBLICO E POSICIONAMENTO -->
+  <section class="bloco" id="bloco-4">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 04 · sete</div>
+      <h2 class="bloco-title">Público <em>&</em> posicionamento</h2>
+      <div class="bloco-desc">Pra quem você fala — e o que faz alguém lembrar de você.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">4.1 · Afinidade</div>
+      <div class="pergunta-label">Tem algum grupo de pessoas que você sente mais afinidade e gostaria de atender mais daqui pra frente?</div>
+      <div class="pergunta-hint">Ex: adolescentes, jovens adultos no vestibular, universitários, profissionais em transição, adultos retomando estudos, mulheres em revisão de carreira... Pode ser qualquer recorte que faça sentido pra você.</div>
+      <textarea data-q="4.1" placeholder="O grupo (ou grupos) com quem você se sente mais à vontade trabalhando..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">4.2 · Quem você não quer</div>
+      <div class="pergunta-label">Tem algum público que você prefere não atender, ou que não combina com sua abordagem?</div>
+      <textarea data-q="4.2" placeholder="Pode ser direto..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">4.3 · Diferencial</div>
+      <div class="pergunta-label">O que você acredita ser seu diferencial?</div>
+      <div class="pergunta-hint">O que faz alguém sair de uma sessão sua lembrando de você e não de outro orientador qualquer.</div>
+      <textarea data-q="4.3" placeholder="O que te diferencia..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">4.4 · Primeira impressão</div>
+      <div class="pergunta-label">O que você quer que a pessoa sinta ao entrar no Instagram da Entrelinhas?</div>
+      <div class="pergunta-hint">Antes mesmo de ler qualquer post — só pela vibe geral do perfil.</div>
+      <textarea data-q="4.4" placeholder="A sensação que ela deve ter..."></textarea>
+    </div>
+
+    <div class="nav">
+      <button class="btn-nav" onclick="voltar()">← anterior</button>
+      <button class="btn-nav primary" onclick="proximo()">próximo bloco →</button>
+    </div>
+  </section>
+
+  <!-- BLOCO 5 — TOM, ESTÉTICA E LIMITES -->
+  <section class="bloco" id="bloco-5">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 05 · sete</div>
+      <h2 class="bloco-title">Tom, estética <em>&</em> limites</h2>
+      <div class="bloco-desc">Como você quer parecer — e o que não pode aparecer.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">5.1 · Referências</div>
+      <div class="pergunta-label">3 perfis que você admira pela forma de comunicar.</div>
+      <div class="pergunta-hint">Do nicho ou fora dele. Explica o porquê de cada um — pela estética, pela escrita, pelo jeito de aparecer.</div>
+      <textarea data-q="5.1" placeholder="@perfil1 — por que admira..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">5.2 · O que não pode</div>
+      <div class="pergunta-label">Tem alguma palavra, expressão ou abordagem que você NÃO quer ver associada à Entrelinhas?</div>
+      <div class="pergunta-hint">Ex: "coaching de palco", "fórmula mágica", "academicismo árido", "papo motivacional vazio".</div>
+      <textarea data-q="5.2" placeholder="O que evitar..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">5.3 · Limites éticos</div>
+      <div class="pergunta-label">Tem tema que você prefere não abordar publicamente? Algo que fica só no atendimento?</div>
+      <div class="pergunta-hint">Pergunta especialmente relevante pelo tema do feminicídio — onde você desenha a linha entre o que vira post e o que não vira.</div>
+      <textarea data-q="5.3" placeholder="Escreva aqui..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">5.4 · Aparição</div>
+      <div class="pergunta-label">Você se sente confortável aparecendo em vídeo, falando pra câmera?</div>
+      <div class="pergunta-hint">Ou prefere outras formas — voz em off, mãos escrevendo, ambiente, recorte de texto? Sem pressão — a gente trabalha com o que for natural.</div>
+      <textarea data-q="5.4" placeholder="Como você prefere aparecer..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">5.5 · Estética</div>
+      <div class="pergunta-label">Estética visual com que você se identifica?</div>
+      <div class="pergunta-hint">A logo já dá uma direção (azul-petróleo + terracota). Você imagina algo mais editorial/livro, mais clean/moderno, mais orgânico/artesanal? Se tiver Pinterest ou prints salvos, manda depois.</div>
+      <textarea data-q="5.5" placeholder="A vibe visual que você gosta..."></textarea>
+    </div>
+
+    <div class="nav">
+      <button class="btn-nav" onclick="voltar()">← anterior</button>
+      <button class="btn-nav primary" onclick="proximo()">próximo bloco →</button>
+    </div>
+  </section>
+
+  <!-- BLOCO 6 — OPERACIONAL -->
+  <section class="bloco" id="bloco-6">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 06 · sete</div>
+      <h2 class="bloco-title">Operacional</h2>
+      <div class="bloco-desc">As respostas que viram posts-âncora — pra quem chega de tráfego não ficar com dúvida.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">6.1 · Duração e formato</div>
+      <div class="pergunta-label">Tutoria e projeto de carreira: duração de sessão, frequência, presencial ou online.</div>
+      <textarea data-q="6.1" placeholder="Tutoria: ... / Carreira: ..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">6.2 · Pacotes ou avulso</div>
+      <div class="pergunta-label">Vende sessão avulsa? Pacote fechado? Como funciona?</div>
+      <textarea data-q="6.2" placeholder="Os formatos que você oferece..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">6.3 · Valores e pagamento</div>
+      <div class="pergunta-label">Valores de cada serviço e formas de pagamento.</div>
+      <div class="pergunta-hint">Pix, cartão, dinheiro, parcelamento.</div>
+      <textarea data-q="6.3" placeholder="Quanto custa e como pagam..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">6.4 · Onde acontece</div>
+      <div class="pergunta-label">Endereço (se presencial), plataforma (se online), dias e horários disponíveis.</div>
+      <textarea data-q="6.4" placeholder="Endereço, plataforma, dias e horários..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">6.5 · Como agendar</div>
+      <div class="pergunta-label">Canal de agendamento — WhatsApp, link, direct.</div>
+      <div class="pergunta-hint">Horário em que você responde.</div>
+      <textarea data-q="6.5" placeholder="Por onde marcam e quando você responde..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">6.6 · Cancelamento</div>
+      <div class="pergunta-label">Política de cancelamento ou remarcação.</div>
+      <textarea data-q="6.6" placeholder="Sua regra..."></textarea>
+    </div>
+
+    <div class="nav">
+      <button class="btn-nav" onclick="voltar()">← anterior</button>
+      <button class="btn-nav primary" onclick="proximo()">próximo bloco →</button>
+    </div>
+  </section>
+
+  <!-- BLOCO 7 — OBJETIVO -->
+  <section class="bloco" id="bloco-7">
+    <div class="bloco-header">
+      <div class="bloco-num">Bloco 07 · sete · último</div>
+      <h2 class="bloco-title">Onde você <em>quer chegar</em></h2>
+      <div class="bloco-desc">Pra eu entender se a gente tá apontando pro mesmo lugar.</div>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">7.1 · Expectativa dos 2 meses</div>
+      <div class="pergunta-label">O que você espera ter em mãos no fim desses 2 meses comigo?</div>
+      <div class="pergunta-hint">Pode sonhar. Quanto mais honesta a resposta, melhor a gente alinha.</div>
+      <textarea data-q="7.1" placeholder="O que seria sucesso pra você..."></textarea>
+    </div>
+
+    <div class="pergunta">
+      <div class="pergunta-num">7.2 · Sazonalidade</div>
+      <div class="pergunta-label">Tem épocas do ano que enchem ou esvaziam?</div>
+      <div class="pergunta-hint">Vestibular, início de semestre, início de ano com gente repensando carreira, datas importantes pro seu calendário.</div>
+      <textarea data-q="7.2" placeholder="Padrões que você percebe ao longo do ano..."></textarea>
+    </div>
+
+    <div class="nav">
+      <button class="btn-nav" onclick="voltar()">← anterior</button>
+      <button class="btn-nav primary" onclick="finalizar()">finalizar briefing ✓</button>
+    </div>
+  </section>
+
+  <!-- TELA FINAL -->
+  <section class="bloco" id="bloco-final">
+    <div class="final">
+      <div class="final-mark">✦</div>
+      <h2>Tá <em>pronto</em>.</h2>
+      <p>Você acabou de me dar a matéria-prima de tudo que vamos construir nos próximos 2 meses. Obrigada pelo tempo e pela entrega.</p>
+
+      <div class="final-actions">
+        <button class="btn-start" onclick="gerarPacote()">↓ baixar PDF do briefing</button>
+      </div>
+
+      <div class="final-instructions">
+        <strong>Próximo passo:</strong>
+        <ol>
+          <li>Vai baixar o PDF com todas as suas respostas</li>
+          <li>Me manda esse PDF aqui no WhatsApp</li>
+          <li>Se quiser complementar com áudio em alguma pergunta, é só indicar o número (ex.: <em>"áudio da 3.7"</em>)</li>
+          <li>A gente conversa na reunião com tudo já mapeado</li>
+        </ol>
+        <div style="margin-top: 20px;">
+          <button class="btn-nav primary" onclick="abrirWhatsApp()" style="width: 100%;">abrir WhatsApp da Camila →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// === ESTADO ===
+let blocoAtual = 0;
+const totalBlocos = 7;
+const respostas = {};
+
+// === NAVEGAÇÃO ===
+function iniciar() {
+  salvarRespostas();
+  blocoAtual = 1;
+  mostrarBloco(1);
+  document.getElementById('progressWrap').classList.remove('hidden');
+  document.getElementById('audioNote').classList.remove('hidden');
+}
+
+function proximo() {
+  salvarRespostas();
+  if (blocoAtual < totalBlocos) {
+    blocoAtual++;
+    mostrarBloco(blocoAtual);
+  }
+}
+
+function voltar() {
+  salvarRespostas();
+  if (blocoAtual > 1) {
+    blocoAtual--;
+    mostrarBloco(blocoAtual);
+  } else if (blocoAtual === 1) {
+    blocoAtual = 0;
+    mostrarBloco(0);
+    document.getElementById('progressWrap').classList.add('hidden');
+    document.getElementById('audioNote').classList.add('hidden');
+  }
+}
+
+function finalizar() {
+  salvarRespostas();
+  mostrarBlocoFinal();
+}
+
+function mostrarBloco(n) {
+  document.querySelectorAll('.bloco').forEach(b => b.classList.remove('active'));
+  document.getElementById('bloco-' + n).classList.add('active');
+  atualizarProgresso();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function mostrarBlocoFinal() {
+  document.querySelectorAll('.bloco').forEach(b => b.classList.remove('active'));
+  document.getElementById('bloco-final').classList.add('active');
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('percentual').textContent = '100%';
+  document.getElementById('audioNote').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function atualizarProgresso() {
+  const pct = Math.round((blocoAtual / totalBlocos) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('percentual').textContent = pct + '%';
+  document.getElementById('blocoAtual').textContent = blocoAtual;
+}
+
+function salvarRespostas() {
+  document.querySelectorAll('textarea[data-q], input[data-q]').forEach(el => {
+    respostas[el.dataset.q] = el.value;
+  });
+}
+
+// === GERAR PDF FINAL ===
+async function gerarPacote() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 50;
+  let y = margin;
+
+  // Capa
+  doc.setFillColor(194, 89, 42); // terracota
+  doc.rect(0, 0, pageW, pageH, 'F');
+
+  doc.setTextColor(250, 245, 236); // creme
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text('BRIEFING DE IMERSAO', pageW/2, 200, { align: 'center' });
+
+  doc.setFontSize(40);
+  doc.text('Entrelinhas', pageW/2, 255, { align: 'center' });
+
+  doc.setTextColor(232, 179, 149); // pessego
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'italic');
+  doc.text('Educacao, escuta e construcao de sentido', pageW/2, 285, { align: 'center' });
+
+  doc.setTextColor(250, 245, 236);
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  const dataHoje = new Date().toLocaleDateString('pt-BR');
+  doc.text('Preenchido em ' + dataHoje, pageW/2, 340, { align: 'center' });
+
+  // Definicao dos blocos
+  const blocos = [
+    {
+      titulo: 'Bloco 01 - Trajetoria',
+      perguntas: [
+        { id: '1.1', label: 'Caminho ate esse trabalho' },
+        { id: '1.2', label: 'Vivencia que te fez acreditar' },
+        { id: '1.3', label: 'Formacoes e cursos' },
+        { id: '1.4', label: 'O nome da marca' }
+      ]
+    },
+    {
+      titulo: 'Bloco 02 - Linha de pensamento & autoridade',
+      perguntas: [
+        { id: '2.1', label: 'Abordagem da aprendizagem' },
+        { id: '2.2', label: 'Abordagem do projeto de carreira' },
+        { id: '2.3', label: 'Referencias' },
+        { id: '2.4', label: 'Fontes confiaveis' },
+        { id: '2.5', label: 'Inegociavel' },
+        { id: '2.6', label: 'O que te incomoda' }
+      ]
+    },
+    {
+      titulo: 'Bloco 03 - Os servicos & os ebooks',
+      perguntas: [
+        { id: '3.1', label: 'Tutoria - como funciona' },
+        { id: '3.2', label: 'Carreira - como funciona' },
+        { id: '3.3', label: 'Diferenca na cabeca do cliente' },
+        { id: '3.4', label: 'Caso que marcou - tutoria' },
+        { id: '3.5', label: 'Caso que marcou - carreira' },
+        { id: '3.6', label: 'Os ebooks - proposito de cada um' },
+        { id: '3.7', label: 'Feminicidio - posicionamento' }
+      ]
+    },
+    {
+      titulo: 'Bloco 04 - Publico & posicionamento',
+      perguntas: [
+        { id: '4.1', label: 'Afinidade - publico que quer atender mais' },
+        { id: '4.2', label: 'Quem voce nao quer' },
+        { id: '4.3', label: 'Diferencial' },
+        { id: '4.4', label: 'Primeira impressao' }
+      ]
+    },
+    {
+      titulo: 'Bloco 05 - Tom, estetica & limites',
+      perguntas: [
+        { id: '5.1', label: '3 perfis que admira' },
+        { id: '5.2', label: 'O que nao pode aparecer' },
+        { id: '5.3', label: 'Limites eticos' },
+        { id: '5.4', label: 'Conforto em aparecer' },
+        { id: '5.5', label: 'Estetica visual' }
+      ]
+    },
+    {
+      titulo: 'Bloco 06 - Operacional',
+      perguntas: [
+        { id: '6.1', label: 'Duracao e formato' },
+        { id: '6.2', label: 'Pacotes ou avulso' },
+        { id: '6.3', label: 'Valores e pagamento' },
+        { id: '6.4', label: 'Onde acontece' },
+        { id: '6.5', label: 'Como agendar' },
+        { id: '6.6', label: 'Cancelamento' }
+      ]
+    },
+    {
+      titulo: 'Bloco 07 - Onde quer chegar',
+      perguntas: [
+        { id: '7.1', label: 'Expectativa dos 2 meses' },
+        { id: '7.2', label: 'Sazonalidade' }
+      ]
+    }
+  ];
+
+  blocos.forEach(bloco => {
+    doc.addPage();
+    y = margin;
+
+    doc.setTextColor(45, 106, 117); // petroleo
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'normal');
+    doc.text(bloco.titulo, margin, y);
+    y += 12;
+
+    doc.setDrawColor(194, 89, 42); // terracota
+    doc.setLineWidth(0.8);
+    doc.line(margin, y, pageW - margin, y);
+    y += 28;
+
+    bloco.perguntas.forEach(p => {
+      if (y > pageH - 100) {
+        doc.addPage();
+        y = margin;
+      }
+
+      doc.setTextColor(194, 89, 42); // terracota
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'bold');
+      doc.text(p.id.toUpperCase(), margin, y);
+
+      doc.setTextColor(42, 42, 42);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      const labelLines = doc.splitTextToSize(p.label, pageW - margin*2 - 35);
+      labelLines.forEach((line, idx) => {
+        doc.text(line, margin + 30, y);
+        if (idx < labelLines.length - 1) y += 14;
+      });
+      y += 16;
+
+      const resposta = respostas[p.id] || '(nao respondido)';
+      doc.setTextColor(75, 75, 75);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      const lines = doc.splitTextToSize(resposta, pageW - margin*2 - 10);
+      lines.forEach(line => {
+        if (y > pageH - 40) {
+          doc.addPage();
+          y = margin;
+        }
+        doc.text(line, margin + 10, y);
+        y += 14;
+      });
+
+      y += 12;
+    });
+  });
+
+  // Pagina final
+  doc.addPage();
+  doc.setFillColor(194, 89, 42);
+  doc.rect(0, 0, pageW, pageH, 'F');
+  doc.setTextColor(250, 245, 236);
+  doc.setFontSize(22);
+  doc.text('Obrigada pela entrega.', pageW/2, pageH/2 - 20, { align: 'center' });
+  doc.setTextColor(232, 179, 149);
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'italic');
+  doc.text('Vamos construir algo bonito juntos.', pageW/2, pageH/2 + 10, { align: 'center' });
+
+  doc.save('briefing-entrelinhas.pdf');
+}
+
+function abrirWhatsApp() {
+  const numero = '5519999115886';
+  const msg = encodeURIComponent('Oi Camila! Terminei o briefing da Entrelinhas. Estou te mandando o PDF aqui agora.');
+  window.open('https://wa.me/' + numero + '?text=' + msg, '_blank');
+}
+</script>
